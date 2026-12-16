@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ILLUMI — modul & kernel</title>
-  <meta name="description" content="Modul Android buat Magisk, KernelSU, dan APatch, plus fork kernel iseng. DEMONNICA." />
+  <title>ILLUMI — modules & kernels</title>
+  <meta name="description" content="Android modules for Magisk, KernelSU, and APatch, plus casual kernel forks. DEMONNICA." />
   <meta name="theme-color" content="#071614" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,252 +83,239 @@
         radial-gradient(900px 420px at 100% -10%, color-mix(in oklch, var(--primary) 28%, transparent), transparent 60%),
         radial-gradient(700px 380px at -10% 20%, color-mix(in oklch, var(--tertiary) 22%, transparent), transparent 55%),
         var(--bg);
+      background-size: 140% 80%, 120% 70%, auto;
       color: var(--on);
+      animation: drift 16s ease-in-out infinite;
     }
     a { color: inherit; }
-    img { max-width: 100%; }
+    button, label.big { touch-action: manipulation; }
     .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
     .bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      position: sticky; top: 0; z-index: 20;
       backdrop-filter: blur(16px);
       background: color-mix(in oklch, var(--bg) 78%, transparent);
       border-bottom: 1px solid var(--line);
     }
-    .bar .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+    .bar .wrap { display: flex; align-items: center; gap: 8px; min-height: 64px; }
     .mark {
       font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-weight: 760;
-      letter-spacing: -0.04em;
-      text-decoration: none;
-      font-size: 1.15rem;
+      font-weight: 760; letter-spacing: -0.04em; text-decoration: none; font-size: 1.05rem;
     }
-    .nav { display: flex; gap: 6px; margin-left: auto; }
-    .nav a, .ghost, summary.pill {
-      text-decoration: none;
-      border: 0;
-      background: transparent;
-      color: var(--on);
-      font: 600 0.92rem/1 Outfit, sans-serif;
-      padding: 10px 12px;
-      border-radius: 999px;
-      cursor: pointer;
+    .nav { display: flex; gap: 2px; margin-left: auto; }
+    .nav a {
+      text-decoration: none; color: var(--on); font: 600 0.88rem/1 Outfit, sans-serif;
+      padding: 12px 10px; border-radius: 999px;
     }
-    .nav a:hover, .ghost:hover, summary.pill:hover { background: var(--surface-2); }
-    .warna { position: relative; }
-    summary.pill { list-style: none; }
-    summary.pill::-webkit-details-marker { display: none; }
-    .panel {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 8px);
-      width: min(300px, 86vw);
-      padding: 16px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 22px 8px 22px 8px;
-      box-shadow: var(--shadow);
+    .nav a:hover { background: var(--surface-2); }
+    .dot {
+      width: 48px; height: 48px; border: 0; border-radius: 50%;
+      background: transparent; padding: 0; cursor: pointer; flex: none;
     }
-    .panel p { margin: 0 0 12px; color: var(--muted); font-size: 0.86rem; }
-    .swatches { display: flex; gap: 8px; margin-bottom: 12px; }
-    .swatches i { width: 28px; height: 28px; border-radius: 50%; display: block; }
-    .swatches i:nth-child(1) { background: var(--primary); }
-    .swatches i:nth-child(2) { background: var(--secondary); }
-    .swatches i:nth-child(3) { background: var(--tertiary); }
-    input[type="range"] { width: 100%; accent-color: var(--primary); }
-    .file, .textbtn {
-      display: inline-flex;
-      margin-top: 10px;
-      margin-right: 8px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
+    .dot i {
+      display: block; width: 28px; height: 28px; margin: auto; border-radius: 50%;
+      background: conic-gradient(var(--primary), var(--tertiary), var(--secondary), var(--primary));
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary);
+      animation: spin 8s linear infinite;
     }
-    .textbtn { border: 0; color: var(--on); font-family: inherit; }
     .hero { display: grid; gap: 28px; padding: 36px 0 12px; align-items: center; }
+    .rise { animation: rise 0.7s cubic-bezier(0.16, 0.84, 0.28, 1) backwards; }
+    .d1 { animation-delay: 0.04s; } .d2 { animation-delay: 0.12s; } .d3 { animation-delay: 0.2s; } .d4 { animation-delay: 0.28s; }
     .kicker { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
     h1 {
-      margin: 0;
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-weight: 760;
-      font-size: clamp(3.2rem, 12vw, 6.4rem);
-      letter-spacing: -0.06em;
-      line-height: 0.88;
+      margin: 0; font-family: "Bricolage Grotesque", Outfit, sans-serif; font-weight: 760;
+      font-size: clamp(3.1rem, 12vw, 6.4rem); letter-spacing: -0.06em; line-height: 0.88;
     }
     .lead { max-width: 38rem; font-size: 1.12rem; line-height: 1.45; margin: 16px 0 0; }
     .quiet { color: var(--muted); margin: 8px 0 0; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      min-height: 48px;
-      padding: 0 18px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-weight: 600;
-      background: var(--primary);
-      color: var(--on-primary);
+    .btn, .big {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+      padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600;
+      background: var(--primary); color: var(--on-primary); border: 0; font: 600 1rem/1 Outfit, sans-serif;
+      cursor: pointer;
     }
-    .btn.alt { background: transparent; color: var(--on); border: 1px solid var(--line); }
-    .btn:active, .card:active { transform: scale(0.98); }
-    .stage { position: relative; height: 240px; }
-    .blob { position: absolute; }
-    .blob.a {
-      width: 168px; height: 168px; right: 8%; top: 8px;
-      background: var(--primary);
-      animation: morph 9s ease-in-out infinite;
+    .btn.alt, .big.alt { background: transparent; color: var(--on); border: 1px solid var(--line); }
+    .btn:active, .big:active, .dot:active, .card:active { scale: 0.96; }
+    .stage {
+      position: relative; height: 280px; width: 100%; border: 0; background: transparent;
+      color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: left;
     }
-    .blob.b {
-      width: 120px; height: 92px; left: 6%; bottom: 18px;
-      background: var(--tertiary);
-      border-radius: 40px 12px 36px 12px;
-    }
-    .blob.c {
-      width: 86px; height: 86px; right: 6%; bottom: 6px;
-      background: var(--secondary);
-      border-radius: 50%;
+    .blob { position: absolute; pointer-events: none; }
+    .blob.a { width: 168px; height: 168px; right: 8%; top: 8px; background: var(--primary); animation: morph 9s ease-in-out infinite, float 5s ease-in-out infinite; }
+    .blob.b { width: 120px; height: 92px; left: 6%; bottom: 54px; background: var(--tertiary); border-radius: 40px 12px 36px 12px; animation: float 6.5s ease-in-out infinite reverse; }
+    .blob.c { width: 86px; height: 86px; right: 6%; bottom: 42px; background: var(--secondary); border-radius: 50%; animation: float 4.5s ease-in-out infinite; }
+    .hint {
+      position: absolute; left: 6%; bottom: 8px; margin: 0; font-size: 0.82rem; font-weight: 600;
+      color: var(--on); background: color-mix(in oklch, var(--surface) 80%, transparent);
+      border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px;
     }
     @keyframes morph {
       0%, 100% { border-radius: 42% 58% 48% 52% / 46% 40% 60% 54%; }
       50% { border-radius: 62% 38% 56% 44% / 40% 62% 38% 60%; }
     }
+    @keyframes float { 50% { translate: 0 -12px; } }
+    @keyframes drift { 50% { background-position: 80% 10%, 20% 30%, 0 0; } }
+    @keyframes rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes spin { to { rotate: 1turn; } }
+    @keyframes pop { 40% { scale: 1.18; } }
     section { padding: 28px 0 8px; }
     .head { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 14px; }
     h2 {
-      margin: 0;
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-size: clamp(2rem, 6vw, 3rem);
-      letter-spacing: -0.045em;
-      line-height: 0.95;
+      margin: 0; font-family: "Bricolage Grotesque", Outfit, sans-serif;
+      font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.045em; line-height: 0.95;
     }
     .count { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
     .grid { display: grid; gap: 12px; }
     .card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 148px;
-      padding: 18px;
-      text-decoration: none;
-      background: var(--surface);
-      border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 8px; min-height: 156px; padding: 18px;
+      text-decoration: none; background: var(--surface); border: 1px solid var(--line);
       border-radius: 28px 10px 28px 10px;
-      transition: transform 160ms ease, background 160ms ease;
+      animation: rise 0.6s cubic-bezier(0.16, 0.84, 0.28, 1) backwards;
+      transition: background 0.18s ease, translate 0.18s ease;
     }
+    .mods .card:nth-child(1) { animation-delay: 0.02s; } .mods .card:nth-child(2) { animation-delay: 0.06s; }
+    .mods .card:nth-child(3) { animation-delay: 0.1s; } .mods .card:nth-child(4) { animation-delay: 0.14s; }
+    .mods .card:nth-child(5) { animation-delay: 0.18s; } .mods .card:nth-child(6) { animation-delay: 0.22s; }
+    .mods .card:nth-child(7) { animation-delay: 0.26s; } .mods .card:nth-child(8) { animation-delay: 0.3s; }
+    .mods .card:nth-child(9) { animation-delay: 0.34s; } .mods .card:nth-child(10) { animation-delay: 0.38s; }
+    .mods .card:nth-child(11) { animation-delay: 0.42s; } .mods .card:nth-child(12) { animation-delay: 0.46s; }
+    .mods .card:nth-child(13) { animation-delay: 0.5s; } .mods .card:nth-child(14) { animation-delay: 0.54s; }
+    .mods .card:nth-child(15) { animation-delay: 0.58s; } .mods .card:nth-child(16) { animation-delay: 0.62s; }
+    .mods .card:nth-child(17) { animation-delay: 0.66s; }
     .card:nth-child(3n+2) { border-radius: 10px 28px 10px 28px; }
     .card:nth-child(3n) { border-radius: 22px; }
-    .card:hover { background: var(--surface-2); transform: translateY(-2px); }
+    .card:hover { background: var(--surface-2); translate: 0 -3px; }
+    .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .tag {
-      align-self: flex-start;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--on-primary);
-      background: var(--primary);
-      border-radius: 999px;
-      padding: 4px 8px;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--on-primary); background: var(--primary); border-radius: 999px; padding: 4px 8px;
     }
-    .card h3 { margin: 4px 0 0; font-size: 1.25rem; letter-spacing: -0.03em; }
+    .star { display: inline-flex; align-items: center; gap: 4px; color: var(--on); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .star.fresh { animation: pop 0.35s ease; }
+    .card h3 { margin: 4px 0 0; font-size: 1.2rem; letter-spacing: -0.03em; }
     .card p { margin: 0; color: var(--muted); line-height: 1.4; }
     .card .go { margin-top: auto; font-size: 0.82rem; font-weight: 600; color: var(--primary); }
     .note { color: var(--muted); margin: 0 0 14px; }
     footer { padding: 36px 0 48px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px 16px; }
     footer a { color: var(--on); font-weight: 600; }
+    .scrim {
+      position: fixed; inset: 0; z-index: 40; background: color-mix(in oklch, black 46%, transparent);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .scrim.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
+      background: var(--surface); color: var(--on);
+      border-radius: 28px 28px 0 0; box-shadow: var(--shadow);
+      padding: 14px 18px calc(22px + env(safe-area-inset-bottom));
+      translate: 0 110%; transition: translate 0.45s cubic-bezier(0.16, 0.9, 0.24, 1);
+    }
+    .sheet.open { translate: 0 0; }
+    .grab { width: 48px; height: 5px; border-radius: 99px; background: var(--line); margin: 0 auto 12px; }
+    .sheet h2 { font-size: 1.7rem; }
+    .sheet p { margin: 8px 0 14px; color: var(--muted); line-height: 1.4; }
+    .swatches { display: flex; gap: 10px; margin-bottom: 8px; }
+    .swatches i { width: 42px; height: 42px; border-radius: 50%; display: block; }
+    .swatches i:nth-child(1) { background: var(--primary); }
+    .swatches i:nth-child(2) { background: var(--secondary); }
+    .swatches i:nth-child(3) { background: var(--tertiary); }
+    .slider { padding: 8px 0 4px; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 36px; border-radius: 999px;
+      background: linear-gradient(90deg, #ff3b30, #ffcc00, #34c759, #32ade6, #5856d6, #ff2d55, #ff3b30);
+      border: 0; display: block;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%;
+      background: var(--on); border: 4px solid var(--bg); box-shadow: 0 2px 8px color-mix(in oklch, black 35%, transparent);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--on); border: 4px solid var(--bg);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .row .big { flex: 1; }
+    .modes { display: flex; gap: 8px; }
+    .modes button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: transparent; }
     :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
     @media (min-width: 800px) {
       .hero { grid-template-columns: 1.2fr 0.8fr; padding-top: 64px; }
-      .stage { height: 320px; }
-      .grid.mods { grid-template-columns: 1fr 1fr 1fr; }
-      .grid.kernels { grid-template-columns: 1fr 1fr 1fr; }
+      .stage { height: 340px; }
+      .grid.mods, .grid.kernels { grid-template-columns: 1fr 1fr 1fr; }
+      .sheet { left: auto; width: min(440px, 100%); right: 16px; bottom: 16px; border-radius: 28px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .blob.a { animation: none; border-radius: 32px; }
-      .card { transition: none; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
   <header class="bar">
     <div class="wrap">
-      <a class="mark" href="#atas">DEMONNICA</a>
-      <nav class="nav" aria-label="Bagian">
-        <a href="#modul">Modul</a>
-        <a href="#kernel">Kernel</a>
+      <a class="mark" href="#top">DEMONNICA</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#modules">Modules</a>
+        <a href="#kernels">Kernels</a>
       </nav>
-      <button class="ghost" id="mode" type="button" aria-label="Ganti tema">Tema</button>
-      <details class="warna">
-        <summary class="pill">Warna</summary>
-        <div class="panel">
-          <p id="sumber">Ngikut aksen perangkat, kalau browser-nya ngasih.</p>
-          <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
-          <input id="hue" type="range" min="0" max="359" value="196" aria-label="Hue warna" />
-          <label class="file">Wallpaper<input id="file" type="file" accept="image/*" hidden /></label>
-          <button class="textbtn" id="reset" type="button">Pakai warna perangkat</button>
-        </div>
-      </details>
+      <button class="dot" id="open-color" type="button" aria-label="Device color"><i></i></button>
     </div>
   </header>
 
-  <main id="atas">
+  <main id="top">
     <div class="wrap hero">
       <div>
-        <p class="kicker">Illumi · Dark Continent</p>
-        <h1>Modul<br />& kernel.</h1>
-        <p class="lead">Yang dikerjain cuma dua: modul Magisk, KernelSU, APatch, dan fork kernel. Iseng, tapi dipublik.</p>
-        <p class="quiet">Eternal emptiness.</p>
-        <div class="actions">
-          <a class="btn" href="https://t.me/Demoniica" target="_blank" rel="noopener">Channel Telegram</a>
-          <a class="btn alt" href="https://t.me/modulkuntul" target="_blank" rel="noopener">Grup Telegram</a>
+        <p class="kicker rise d1">Illumi · Dark Continent</p>
+        <h1 class="rise d2">Modules<br />& kernels.</h1>
+        <p class="lead rise d3">Two things only: Magisk, KernelSU, and APatch modules, plus kernel forks. Casual work, published anyway.</p>
+        <p class="quiet rise d3">Eternal emptiness.</p>
+        <div class="actions rise d4">
+          <a class="btn" href="https://t.me/Demoniica" target="_blank" rel="noopener">Telegram channel</a>
+          <a class="btn alt" href="https://t.me/modulkuntul" target="_blank" rel="noopener">Telegram group</a>
         </div>
       </div>
-      <div class="stage" aria-hidden="true">
-        <div class="blob a"></div>
-        <div class="blob b"></div>
-        <div class="blob c"></div>
-      </div>
+      <button class="stage" id="open-stage" type="button" aria-label="Touch to change the device color">
+        <span class="blob a"></span>
+        <span class="blob b"></span>
+        <span class="blob c"></span>
+        <span class="hint">Touch the color</span>
+      </button>
     </div>
 
-    <section id="modul" class="wrap">
+    <section id="modules" class="wrap">
       <div class="head">
-        <h2>Modul</h2>
+        <h2>Modules</h2>
         <p class="count">17</p>
       </div>
       <div class="grid mods">
-        <a class="card" href="https://github.com/DEMONNICA/Kang"><span class="tag">Performa</span><h3>Kang</h3><p>Optimasi performa dan efisiensi. Root maupun non-root.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Sound-Unleashed"><span class="tag">Audio</span><h3>Sound Unleashed</h3><p>Tuner audio: sample rate, efek, volume, dan delay buat game.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Clear-Optimization"><span class="tag">Bersih</span><h3>Clear Optimization</h3><p>Buang file sampah biar sistem lebih enteng.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/AdAway-Helper"><span class="tag">Hosts</span><h3>AdAway Helper</h3><p>Biar AdAway bisa nulis hosts di KernelSU, APatch, dan Magisk.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Kill-Needless-Thermal-Limits"><span class="tag">Termal</span><h3>Kill Needless Thermal Limits</h3><p>Longgarkan batas suhu yang nahan performa. Snapdragon, MediaTek, dan chipset lain.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/SQLite3-for-Android"><span class="tag">Sistem</span><h3>SQLite3 for Android</h3><p>Ganti SQLite sistem pakai build yang dioptimasi, lalu rapikan database.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Aapt-for-Plugin"><span class="tag">Tool</span><h3>AAPT for Plugin</h3><p>Biner AAPT dan AAPT2 buat banyak arsitektur.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Sakoiire"><span class="tag">Performa</span><h3>Sakoiire</h3><p>Kurangi beban latar. Root dan non-root.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Libsqlite-for-SDmaid"><span class="tag">Sistem</span><h3>Libsqlite for SD Maid</h3><p>Ganti SQLite bawaan SD Maid ke build resmi yang lebih baru.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Android-Performance-Optimizer"><span class="tag">Performa</span><h3>Android Performance Optimizer</h3><p>Tuning kelancaran sistem, jaringan, dan memori.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Limit-Avoidance-Handler"><span class="tag">Termal</span><h3>Limit Avoidance Handler</h3><p>Matikan thermal throttling dan kunci supaya tidak nyala lagi.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Driver-Ginkgo"><span class="tag">GPU</span><h3>Driver Ginkgo</h3><p>Ganti driver GPU Redmi Note 8 pakai build yang lebih stabil.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/DNS-Accelerator"><span class="tag">Jaringan</span><h3>DNS Accelerator</h3><p>DNS dan jaringan yang lebih cepat.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/GPS-Optimization"><span class="tag">Lokasi</span><h3>GPS Optimization</h3><p>Rapikan konfigurasi GPS tiap reboot.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Crocus-Vernus"><span class="tag">Kernel</span><h3>Crocus Vernus</h3><p>Sesuaikan parameter kernel dan memori buat game dan multitasking.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Dex2OAT-Optimizer"><span class="tag">ART</span><h3>Dex2OAT Optimizer</h3><p>Setel Dalvik/ART dan kompilasi ulang aplikasi saat boot.</p><span class="go">GitHub</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/Advanced-Hosts-Manager"><span class="tag">Hosts</span><h3>Advanced Hosts Manager</h3><p>Hosts level sistem, blokir iklan, update otomatis.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Kang"><div class="meta"><span class="tag">Performance</span><span class="star" data-repo="Kang">★ <b>35</b></span></div><h3>Kang</h3><p>Performance and efficiency tuning. Root and non-root.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Sound-Unleashed"><div class="meta"><span class="tag">Audio</span><span class="star" data-repo="Sound-Unleashed">★ <b>27</b></span></div><h3>Sound Unleashed</h3><p>Audio tuner: sample rate, effects, volume, and game latency.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Clear-Optimization"><div class="meta"><span class="tag">Cleanup</span><span class="star" data-repo="Clear-Optimization">★ <b>26</b></span></div><h3>Clear Optimization</h3><p>Clears junk files so the system stays lighter.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/AdAway-Helper"><div class="meta"><span class="tag">Hosts</span><span class="star" data-repo="AdAway-Helper">★ <b>19</b></span></div><h3>AdAway Helper</h3><p>Lets AdAway write a hosts file on KernelSU, APatch, and Magisk.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Kill-Needless-Thermal-Limits"><div class="meta"><span class="tag">Thermal</span><span class="star" data-repo="Kill-Needless-Thermal-Limits">★ <b>19</b></span></div><h3>Kill Needless Thermal Limits</h3><p>Loosens thermal limits that hold performance back.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/SQLite3-for-Android"><div class="meta"><span class="tag">System</span><span class="star" data-repo="SQLite3-for-Android">★ <b>18</b></span></div><h3>SQLite3 for Android</h3><p>Replaces system SQLite with an optimized build and tidies databases.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Aapt-for-Plugin"><div class="meta"><span class="tag">Tool</span><span class="star" data-repo="Aapt-for-Plugin">★ <b>16</b></span></div><h3>AAPT for Plugin</h3><p>AAPT and AAPT2 binaries for multiple architectures.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Sakoiire"><div class="meta"><span class="tag">Performance</span><span class="star" data-repo="Sakoiire">★ <b>14</b></span></div><h3>Sakoiire</h3><p>Cuts background load. Root and non-root.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Libsqlite-for-SDmaid"><div class="meta"><span class="tag">System</span><span class="star" data-repo="Libsqlite-for-SDmaid">★ <b>14</b></span></div><h3>Libsqlite for SD Maid</h3><p>Replaces SD Maid's SQLite with a newer official build.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Android-Performance-Optimizer"><div class="meta"><span class="tag">Performance</span><span class="star" data-repo="Android-Performance-Optimizer">★ <b>12</b></span></div><h3>Android Performance Optimizer</h3><p>Smoothness, network, and memory tuning.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Limit-Avoidance-Handler"><div class="meta"><span class="tag">Thermal</span><span class="star" data-repo="Limit-Avoidance-Handler">★ <b>8</b></span></div><h3>Limit Avoidance Handler</h3><p>Turns thermal throttling off and keeps it off.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Driver-Ginkgo"><div class="meta"><span class="tag">GPU</span><span class="star" data-repo="Driver-Ginkgo">★ <b>5</b></span></div><h3>Driver Ginkgo</h3><p>Replaces the Redmi Note 8 GPU driver with a more stable build.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/DNS-Accelerator"><div class="meta"><span class="tag">Network</span><span class="star" data-repo="DNS-Accelerator">★ <b>4</b></span></div><h3>DNS Accelerator</h3><p>Faster DNS and networking.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/GPS-Optimization"><div class="meta"><span class="tag">Location</span><span class="star" data-repo="GPS-Optimization">★ <b>4</b></span></div><h3>GPS Optimization</h3><p>Tidies GPS configuration on every reboot.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Crocus-Vernus"><div class="meta"><span class="tag">Kernel</span><span class="star" data-repo="Crocus-Vernus">★ <b>2</b></span></div><h3>Crocus Vernus</h3><p>Kernel and memory tweaks for games and multitasking.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Dex2OAT-Optimizer"><div class="meta"><span class="tag">ART</span><span class="star" data-repo="Dex2OAT-Optimizer">★ <b>1</b></span></div><h3>Dex2OAT Optimizer</h3><p>Tunes Dalvik/ART and recompiles apps at boot.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Advanced-Hosts-Manager"><div class="meta"><span class="tag">Hosts</span><span class="star" data-repo="Advanced-Hosts-Manager">★ <b>1</b></span></div><h3>Advanced Hosts Manager</h3><p>System hosts, ad blocking, automatic updates.</p><span class="go">GitHub</span></a>
       </div>
     </section>
 
-    <section id="kernel" class="wrap">
+    <section id="kernels" class="wrap">
       <div class="head">
-        <h2>Kernel</h2>
-        <p class="count">fork</p>
+        <h2>Kernels</h2>
+        <p class="count">forks</p>
       </div>
-      <p class="note">Fork iseng, bukan ditulis dari nol.</p>
+      <p class="note">Forks. Not written from scratch.</p>
       <div class="grid kernels">
-        <a class="card" href="https://github.com/DEMONNICA/demonity_kernel_trinket"><span class="tag">Trinket</span><h3>demonity kernel trinket</h3><p>Redmi Note 8 / 8T (ginkgo, willow) dan Xiaomi Mi A3 (laurel_sprout).</p><span class="go">Sumber</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/demonity_kernel_topaz"><span class="tag">Topaz</span><h3>demonity kernel topaz</h3><p>Redmi Note 12/13 4G NFC, Redmi Pad SE, Redmi 15 / POCO M7.</p><span class="go">Sumber</span></a>
-        <a class="card" href="https://github.com/DEMONNICA/AnyKernel3-trinket"><span class="tag">Flash</span><h3>AnyKernel3 trinket</h3><p>Zip flash buat kernel Trinket.</p><span class="go">Sumber</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/demonity_kernel_trinket"><div class="meta"><span class="tag">Trinket</span><span class="star" data-repo="demonity_kernel_trinket">★ <b>2</b></span></div><h3>demonity kernel trinket</h3><p>Redmi Note 8 / 8T (ginkgo, willow) and Xiaomi Mi A3 (laurel_sprout).</p><span class="go">Source</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/demonity_kernel_topaz"><div class="meta"><span class="tag">Topaz</span><span class="star" data-repo="demonity_kernel_topaz">★ <b>1</b></span></div><h3>demonity kernel topaz</h3><p>Redmi Note 12/13 4G NFC, Redmi Pad SE, Redmi 15 / POCO M7.</p><span class="go">Source</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/AnyKernel3-trinket"><div class="meta"><span class="tag">Flash</span><span class="star" data-repo="AnyKernel3-trinket">★ <b>1</b></span></div><h3>AnyKernel3 trinket</h3><p>Flash zip for the Trinket kernel.</p><span class="go">Source</span></a>
       </div>
     </section>
   </main>
@@ -339,12 +326,32 @@
     <a href="https://github.com/DEMONNICA" target="_blank" rel="noopener">github.com/DEMONNICA</a>
   </footer>
 
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="grab"></div>
+    <h2 id="sheet-title">Device color</h2>
+    <p id="sumber">Trying the device accent. A website cannot read the wallpaper file itself.</p>
+    <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="slider"><input id="hue" type="range" min="0" max="359" value="196" aria-label="Color hue" /></div>
+    <div class="row">
+      <button class="big" id="reset" type="button">Use device color</button>
+      <label class="big alt">Wallpaper<input id="file" type="file" accept="image/*" hidden /></label>
+    </div>
+    <p>Theme</p>
+    <div class="modes" role="group" aria-label="Theme">
+      <button class="big alt" type="button" data-mode="system">System</button>
+      <button class="big alt" type="button" data-mode="dark">Dark</button>
+      <button class="big alt" type="button" data-mode="light">Light</button>
+    </div>
+  </section>
+
   <script>
     (function () {
       var root = document.documentElement;
       var hueInput = document.getElementById("hue");
       var sumber = document.getElementById("sumber");
-      var modeBtn = document.getElementById("mode");
+      var scrim = document.getElementById("scrim");
+      var sheet = document.getElementById("sheet");
       var state = { hue: 196, mode: "system", lock: false };
       try {
         var saved = JSON.parse(localStorage.getItem("demon-theme") || "null");
@@ -366,48 +373,63 @@
         var h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
         return Math.round(((h * 60) + 360) % 360);
       }
-      function readAccent() {
-        var probe = document.createElement("span");
-        probe.style.cssText = "color:AccentColor!important;position:absolute;left:-999px";
-        document.body.appendChild(probe);
-        var parts = parseColor(getComputedStyle(probe).color);
-        probe.remove();
+      function hueFrom(parts) {
         if (!parts) return null;
         var sum = parts[0] + parts[1] + parts[2];
         if (sum < 24 || sum > 735) return null;
         return hueOf(parts[0], parts[1], parts[2]);
+      }
+      function readAccent() {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:fixed;left:0;top:0;width:8px;height:8px;color:AccentColor;background:AccentColor;opacity:0;pointer-events:none";
+        document.body.appendChild(probe);
+        var cs = getComputedStyle(probe);
+        var h = hueFrom(parseColor(cs.color));
+        if (h == null) h = hueFrom(parseColor(cs.backgroundColor));
+        probe.remove();
+        return h;
       }
       function paint() {
         root.style.setProperty("--hue", String(state.hue));
         if (state.mode === "system") delete root.dataset.mode;
         else root.dataset.mode = state.mode;
         hueInput.value = String(state.hue);
-        modeBtn.textContent = state.mode === "light" ? "Terang" : state.mode === "dark" ? "Gelap" : "Sistem";
+        var buttons = document.querySelectorAll(".modes button");
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", buttons[i].dataset.mode === state.mode ? "true" : "false");
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = getComputedStyle(root).backgroundColor;
+        if (meta) meta.setAttribute("content", getComputedStyle(root).backgroundColor);
       }
-      function save() {
-        localStorage.setItem("demon-theme", JSON.stringify(state));
-      }
+      function save() { localStorage.setItem("demon-theme", JSON.stringify(state)); }
       function applyHue(h, from) {
-        if (typeof h !== "number") return;
+        if (typeof h !== "number" || isNaN(h)) return;
         state.hue = h;
         state.lock = from !== "device";
-        sumber.textContent = from === "device" ? "Dari aksen perangkat." : from === "wallpaper" ? "Diambil dari wallpaper." : "Hue manual.";
+        sumber.textContent = from === "device"
+          ? "Taken from the device accent."
+          : from === "wallpaper"
+            ? "Taken from the wallpaper you picked."
+            : "Custom hue. Drag the bar, or use the device color again.";
         paint();
         save();
       }
-      paint();
-      if (!state.lock) {
-        var accent = readAccent();
-        if (accent != null) applyHue(accent, "device");
-        else sumber.textContent = "Perangkat tidak ngasih aksen. Geser hue, atau pilih wallpaper.";
-      } else {
-        sumber.textContent = "Warna tersimpan di perangkat ini.";
+      function openSheet() {
+        scrim.hidden = false; sheet.hidden = false;
+        requestAnimationFrame(function () { scrim.classList.add("open"); sheet.classList.add("open"); });
+        hueInput.focus();
       }
+      function closeSheet() {
+        scrim.classList.remove("open"); sheet.classList.remove("open");
+        setTimeout(function () { if (!sheet.classList.contains("open")) { scrim.hidden = true; sheet.hidden = true; } }, 280);
+      }
+      document.getElementById("open-color").addEventListener("click", openSheet);
+      document.getElementById("open-stage").addEventListener("click", openSheet);
+      scrim.addEventListener("click", closeSheet);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
       hueInput.addEventListener("input", function () { applyHue(Number(hueInput.value), "manual"); });
-      modeBtn.addEventListener("click", function () {
-        state.mode = state.mode === "system" ? "dark" : state.mode === "dark" ? "light" : "system";
+      document.querySelector(".modes").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        state.mode = btn.dataset.mode;
         paint();
         save();
       });
@@ -415,7 +437,10 @@
         state.lock = false;
         var accent = readAccent();
         if (accent != null) applyHue(accent, "device");
-        else { state.hue = 196; sumber.textContent = "Aksen tidak kebaca. Dipakai hue bawaan."; paint(); save(); }
+        else {
+          sumber.textContent = "This browser will not share the device color. Drag the bar, or pick a wallpaper image.";
+          save();
+        }
       });
       document.getElementById("file").addEventListener("change", function (event) {
         var file = event.target.files && event.target.files[0];
@@ -440,11 +465,36 @@
           }
           URL.revokeObjectURL(url);
           var h = best ? hueOf(best[0], best[1], best[2]) : null;
-          if (h == null) sumber.textContent = "Wallpaper-nya terlalu abu-abu. Coba yang lain.";
+          if (h == null) sumber.textContent = "That wallpaper is too gray. Try another image.";
           else applyHue(h, "wallpaper");
         };
         img.src = url;
       });
+
+      paint();
+      if (!state.lock) {
+        var accent = readAccent();
+        if (accent != null) applyHue(accent, "device");
+        else sumber.textContent = "This browser will not share the device color. Touch the color, then drag the bar or pick a wallpaper.";
+      } else sumber.textContent = "Saved on this device. Touch Use device color to try the accent again.";
+
+      fetch("https://api.github.com/users/DEMONNICA/repos?per_page=100", { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (list) {
+          if (!list || !list.length) return;
+          var map = {};
+          list.forEach(function (repo) { map[repo.name] = repo.stargazers_count; });
+          document.querySelectorAll(".star").forEach(function (el) {
+            var n = map[el.dataset.repo];
+            var b = el.querySelector("b");
+            if (typeof n !== "number" || !b || b.textContent === String(n)) return;
+            b.textContent = String(n);
+            el.classList.remove("fresh");
+            void el.offsetWidth;
+            el.classList.add("fresh");
+          });
+        })
+        .catch(function () {});
     })();
   </script>
 </body>
