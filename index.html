@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ILLUMI — modul & kernel</title>
+  <meta name="description" content="Modul Android buat Magisk, KernelSU, dan APatch, plus fork kernel iseng. DEMONNICA." />
+  <meta name="theme-color" content="#071614" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,560;12..96,760&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem("demon-theme") || "null");
+      if (saved && typeof saved.hue === "number") document.documentElement.style.setProperty("--hue", String(saved.hue));
+      if (saved && saved.mode) document.documentElement.dataset.mode = saved.mode;
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --hue: 196;
+      --bg: oklch(0.15 0.022 var(--hue));
+      --surface: oklch(0.2 0.026 var(--hue));
+      --surface-2: oklch(0.26 0.032 var(--hue));
+      --on: oklch(0.95 0.015 var(--hue));
+      --muted: oklch(0.74 0.03 var(--hue));
+      --line: color-mix(in oklch, var(--on) 14%, transparent);
+      --primary: oklch(0.8 0.13 var(--hue));
+      --on-primary: oklch(0.22 0.04 var(--hue));
+      --secondary: oklch(0.78 0.07 calc(var(--hue) + 42));
+      --tertiary: oklch(0.78 0.12 calc(var(--hue) + 152));
+      --shadow: 0 18px 40px color-mix(in oklch, black 35%, transparent);
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-mode="dark"]) {
+        --bg: oklch(0.97 0.016 var(--hue));
+        --surface: oklch(0.94 0.022 var(--hue));
+        --surface-2: oklch(0.9 0.03 var(--hue));
+        --on: oklch(0.22 0.03 var(--hue));
+        --muted: oklch(0.42 0.03 var(--hue));
+        --primary: oklch(0.46 0.14 var(--hue));
+        --on-primary: oklch(0.98 0.01 var(--hue));
+        --secondary: oklch(0.42 0.07 calc(var(--hue) + 42));
+        --tertiary: oklch(0.46 0.13 calc(var(--hue) + 152));
+        --shadow: 0 16px 36px color-mix(in oklch, var(--on) 10%, transparent);
+        color-scheme: light;
+      }
+    }
+    :root[data-mode="dark"] {
+      --bg: oklch(0.15 0.022 var(--hue));
+      --surface: oklch(0.2 0.026 var(--hue));
+      --surface-2: oklch(0.26 0.032 var(--hue));
+      --on: oklch(0.95 0.015 var(--hue));
+      --muted: oklch(0.74 0.03 var(--hue));
+      --primary: oklch(0.8 0.13 var(--hue));
+      --on-primary: oklch(0.22 0.04 var(--hue));
+      --secondary: oklch(0.78 0.07 calc(var(--hue) + 42));
+      --tertiary: oklch(0.78 0.12 calc(var(--hue) + 152));
+      --shadow: 0 18px 40px color-mix(in oklch, black 35%, transparent);
+      color-scheme: dark;
+    }
+    :root[data-mode="light"] {
+      --bg: oklch(0.97 0.016 var(--hue));
+      --surface: oklch(0.94 0.022 var(--hue));
+      --surface-2: oklch(0.9 0.03 var(--hue));
+      --on: oklch(0.22 0.03 var(--hue));
+      --muted: oklch(0.42 0.03 var(--hue));
+      --primary: oklch(0.46 0.14 var(--hue));
+      --on-primary: oklch(0.98 0.01 var(--hue));
+      --secondary: oklch(0.42 0.07 calc(var(--hue) + 42));
+      --tertiary: oklch(0.46 0.13 calc(var(--hue) + 152));
+      --shadow: 0 16px 36px color-mix(in oklch, var(--on) 10%, transparent);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Outfit, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 100% -10%, color-mix(in oklch, var(--primary) 28%, transparent), transparent 60%),
+        radial-gradient(700px 380px at -10% 20%, color-mix(in oklch, var(--tertiary) 22%, transparent), transparent 55%),
+        var(--bg);
+      color: var(--on);
+    }
+    a { color: inherit; }
+    img { max-width: 100%; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: color-mix(in oklch, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+    .bar .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+    .mark {
+      font-family: "Bricolage Grotesque", Outfit, sans-serif;
+      font-weight: 760;
+      letter-spacing: -0.04em;
+      text-decoration: none;
+      font-size: 1.15rem;
+    }
+    .nav { display: flex; gap: 6px; margin-left: auto; }
+    .nav a, .ghost, summary.pill {
+      text-decoration: none;
+      border: 0;
+      background: transparent;
+      color: var(--on);
+      font: 600 0.92rem/1 Outfit, sans-serif;
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .nav a:hover, .ghost:hover, summary.pill:hover { background: var(--surface-2); }
+    .warna { position: relative; }
+    summary.pill { list-style: none; }
+    summary.pill::-webkit-details-marker { display: none; }
+    .panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(300px, 86vw);
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px 8px 22px 8px;
+      box-shadow: var(--shadow);
+    }
+    .panel p { margin: 0 0 12px; color: var(--muted); font-size: 0.86rem; }
+    .swatches { display: flex; gap: 8px; margin-bottom: 12px; }
+    .swatches i { width: 28px; height: 28px; border-radius: 50%; display: block; }
+    .swatches i:nth-child(1) { background: var(--primary); }
+    .swatches i:nth-child(2) { background: var(--secondary); }
+    .swatches i:nth-child(3) { background: var(--tertiary); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .file, .textbtn {
+      display: inline-flex;
+      margin-top: 10px;
+      margin-right: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .textbtn { border: 0; color: var(--on); font-family: inherit; }
+    .hero { display: grid; gap: 28px; padding: 36px 0 12px; align-items: center; }
+    .kicker { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+    h1 {
+      margin: 0;
+      font-family: "Bricolage Grotesque", Outfit, sans-serif;
+      font-weight: 760;
+      font-size: clamp(3.2rem, 12vw, 6.4rem);
+      letter-spacing: -0.06em;
+      line-height: 0.88;
+    }
+    .lead { max-width: 38rem; font-size: 1.12rem; line-height: 1.45; margin: 16px 0 0; }
+    .quiet { color: var(--muted); margin: 8px 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn.alt { background: transparent; color: var(--on); border: 1px solid var(--line); }
+    .btn:active, .card:active { transform: scale(0.98); }
+    .stage { position: relative; height: 240px; }
+    .blob { position: absolute; }
+    .blob.a {
+      width: 168px; height: 168px; right: 8%; top: 8px;
+      background: var(--primary);
+      animation: morph 9s ease-in-out infinite;
+    }
+    .blob.b {
+      width: 120px; height: 92px; left: 6%; bottom: 18px;
+      background: var(--tertiary);
+      border-radius: 40px 12px 36px 12px;
+    }
+    .blob.c {
+      width: 86px; height: 86px; right: 6%; bottom: 6px;
+      background: var(--secondary);
+      border-radius: 50%;
+    }
+    @keyframes morph {
+      0%, 100% { border-radius: 42% 58% 48% 52% / 46% 40% 60% 54%; }
+      50% { border-radius: 62% 38% 56% 44% / 40% 62% 38% 60%; }
+    }
+    section { padding: 28px 0 8px; }
+    .head { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 14px; }
+    h2 {
+      margin: 0;
+      font-family: "Bricolage Grotesque", Outfit, sans-serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+    }
+    .count { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+    .grid { display: grid; gap: 12px; }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 148px;
+      padding: 18px;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px 10px 28px 10px;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+    .card:nth-child(3n+2) { border-radius: 10px 28px 10px 28px; }
+    .card:nth-child(3n) { border-radius: 22px; }
+    .card:hover { background: var(--surface-2); transform: translateY(-2px); }
+    .tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-primary);
+      background: var(--primary);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+    .card h3 { margin: 4px 0 0; font-size: 1.25rem; letter-spacing: -0.03em; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.4; }
+    .card .go { margin-top: auto; font-size: 0.82rem; font-weight: 600; color: var(--primary); }
+    .note { color: var(--muted); margin: 0 0 14px; }
+    footer { padding: 36px 0 48px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px 16px; }
+    footer a { color: var(--on); font-weight: 600; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    @media (min-width: 800px) {
+      .hero { grid-template-columns: 1.2fr 0.8fr; padding-top: 64px; }
+      .stage { height: 320px; }
+      .grid.mods { grid-template-columns: 1fr 1fr 1fr; }
+      .grid.kernels { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .blob.a { animation: none; border-radius: 32px; }
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <a class="mark" href="#atas">DEMONNICA</a>
+      <nav class="nav" aria-label="Bagian">
+        <a href="#modul">Modul</a>
+        <a href="#kernel">Kernel</a>
+      </nav>
+      <button class="ghost" id="mode" type="button" aria-label="Ganti tema">Tema</button>
+      <details class="warna">
+        <summary class="pill">Warna</summary>
+        <div class="panel">
+          <p id="sumber">Ngikut aksen perangkat, kalau browser-nya ngasih.</p>
+          <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
+          <input id="hue" type="range" min="0" max="359" value="196" aria-label="Hue warna" />
+          <label class="file">Wallpaper<input id="file" type="file" accept="image/*" hidden /></label>
+          <button class="textbtn" id="reset" type="button">Pakai warna perangkat</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="atas">
+    <div class="wrap hero">
+      <div>
+        <p class="kicker">Illumi · Dark Continent</p>
+        <h1>Modul<br />& kernel.</h1>
+        <p class="lead">Yang dikerjain cuma dua: modul Magisk, KernelSU, APatch, dan fork kernel. Iseng, tapi dipublik.</p>
+        <p class="quiet">Eternal emptiness.</p>
+        <div class="actions">
+          <a class="btn" href="https://t.me/Demoniica" target="_blank" rel="noopener">Channel Telegram</a>
+          <a class="btn alt" href="https://t.me/modulkuntul" target="_blank" rel="noopener">Grup Telegram</a>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="blob a"></div>
+        <div class="blob b"></div>
+        <div class="blob c"></div>
+      </div>
+    </div>
+
+    <section id="modul" class="wrap">
+      <div class="head">
+        <h2>Modul</h2>
+        <p class="count">17</p>
+      </div>
+      <div class="grid mods">
+        <a class="card" href="https://github.com/DEMONNICA/Kang"><span class="tag">Performa</span><h3>Kang</h3><p>Optimasi performa dan efisiensi. Root maupun non-root.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Sound-Unleashed"><span class="tag">Audio</span><h3>Sound Unleashed</h3><p>Tuner audio: sample rate, efek, volume, dan delay buat game.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Clear-Optimization"><span class="tag">Bersih</span><h3>Clear Optimization</h3><p>Buang file sampah biar sistem lebih enteng.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/AdAway-Helper"><span class="tag">Hosts</span><h3>AdAway Helper</h3><p>Biar AdAway bisa nulis hosts di KernelSU, APatch, dan Magisk.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Kill-Needless-Thermal-Limits"><span class="tag">Termal</span><h3>Kill Needless Thermal Limits</h3><p>Longgarkan batas suhu yang nahan performa. Snapdragon, MediaTek, dan chipset lain.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/SQLite3-for-Android"><span class="tag">Sistem</span><h3>SQLite3 for Android</h3><p>Ganti SQLite sistem pakai build yang dioptimasi, lalu rapikan database.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Aapt-for-Plugin"><span class="tag">Tool</span><h3>AAPT for Plugin</h3><p>Biner AAPT dan AAPT2 buat banyak arsitektur.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Sakoiire"><span class="tag">Performa</span><h3>Sakoiire</h3><p>Kurangi beban latar. Root dan non-root.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Libsqlite-for-SDmaid"><span class="tag">Sistem</span><h3>Libsqlite for SD Maid</h3><p>Ganti SQLite bawaan SD Maid ke build resmi yang lebih baru.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Android-Performance-Optimizer"><span class="tag">Performa</span><h3>Android Performance Optimizer</h3><p>Tuning kelancaran sistem, jaringan, dan memori.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Limit-Avoidance-Handler"><span class="tag">Termal</span><h3>Limit Avoidance Handler</h3><p>Matikan thermal throttling dan kunci supaya tidak nyala lagi.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Driver-Ginkgo"><span class="tag">GPU</span><h3>Driver Ginkgo</h3><p>Ganti driver GPU Redmi Note 8 pakai build yang lebih stabil.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/DNS-Accelerator"><span class="tag">Jaringan</span><h3>DNS Accelerator</h3><p>DNS dan jaringan yang lebih cepat.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/GPS-Optimization"><span class="tag">Lokasi</span><h3>GPS Optimization</h3><p>Rapikan konfigurasi GPS tiap reboot.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Crocus-Vernus"><span class="tag">Kernel</span><h3>Crocus Vernus</h3><p>Sesuaikan parameter kernel dan memori buat game dan multitasking.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Dex2OAT-Optimizer"><span class="tag">ART</span><h3>Dex2OAT Optimizer</h3><p>Setel Dalvik/ART dan kompilasi ulang aplikasi saat boot.</p><span class="go">GitHub</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/Advanced-Hosts-Manager"><span class="tag">Hosts</span><h3>Advanced Hosts Manager</h3><p>Hosts level sistem, blokir iklan, update otomatis.</p><span class="go">GitHub</span></a>
+      </div>
+    </section>
+
+    <section id="kernel" class="wrap">
+      <div class="head">
+        <h2>Kernel</h2>
+        <p class="count">fork</p>
+      </div>
+      <p class="note">Fork iseng, bukan ditulis dari nol.</p>
+      <div class="grid kernels">
+        <a class="card" href="https://github.com/DEMONNICA/demonity_kernel_trinket"><span class="tag">Trinket</span><h3>demonity kernel trinket</h3><p>Redmi Note 8 / 8T (ginkgo, willow) dan Xiaomi Mi A3 (laurel_sprout).</p><span class="go">Sumber</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/demonity_kernel_topaz"><span class="tag">Topaz</span><h3>demonity kernel topaz</h3><p>Redmi Note 12/13 4G NFC, Redmi Pad SE, Redmi 15 / POCO M7.</p><span class="go">Sumber</span></a>
+        <a class="card" href="https://github.com/DEMONNICA/AnyKernel3-trinket"><span class="tag">Flash</span><h3>AnyKernel3 trinket</h3><p>Zip flash buat kernel Trinket.</p><span class="go">Sumber</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a href="https://t.me/Demoniica" target="_blank" rel="noopener">t.me/Demoniica</a>
+    <a href="https://t.me/modulkuntul" target="_blank" rel="noopener">t.me/modulkuntul</a>
+    <a href="https://github.com/DEMONNICA" target="_blank" rel="noopener">github.com/DEMONNICA</a>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var hueInput = document.getElementById("hue");
+      var sumber = document.getElementById("sumber");
+      var modeBtn = document.getElementById("mode");
+      var state = { hue: 196, mode: "system", lock: false };
+      try {
+        var saved = JSON.parse(localStorage.getItem("demon-theme") || "null");
+        if (saved) state = Object.assign(state, saved);
+      } catch (e) {}
+
+      function parseColor(str) {
+        if (!str) return null;
+        var srgb = str.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);
+        if (srgb) return srgb.slice(1, 4).map(function (n) { return Math.round(parseFloat(n) * 255); });
+        var rgb = str.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+        if (rgb) return rgb.slice(1, 4).map(function (n) { return Math.round(parseFloat(n)); });
+        return null;
+      }
+      function hueOf(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+        if (d < 0.06) return null;
+        var h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        return Math.round(((h * 60) + 360) % 360);
+      }
+      function readAccent() {
+        var probe = document.createElement("span");
+        probe.style.cssText = "color:AccentColor!important;position:absolute;left:-999px";
+        document.body.appendChild(probe);
+        var parts = parseColor(getComputedStyle(probe).color);
+        probe.remove();
+        if (!parts) return null;
+        var sum = parts[0] + parts[1] + parts[2];
+        if (sum < 24 || sum > 735) return null;
+        return hueOf(parts[0], parts[1], parts[2]);
+      }
+      function paint() {
+        root.style.setProperty("--hue", String(state.hue));
+        if (state.mode === "system") delete root.dataset.mode;
+        else root.dataset.mode = state.mode;
+        hueInput.value = String(state.hue);
+        modeBtn.textContent = state.mode === "light" ? "Terang" : state.mode === "dark" ? "Gelap" : "Sistem";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = getComputedStyle(root).backgroundColor;
+      }
+      function save() {
+        localStorage.setItem("demon-theme", JSON.stringify(state));
+      }
+      function applyHue(h, from) {
+        if (typeof h !== "number") return;
+        state.hue = h;
+        state.lock = from !== "device";
+        sumber.textContent = from === "device" ? "Dari aksen perangkat." : from === "wallpaper" ? "Diambil dari wallpaper." : "Hue manual.";
+        paint();
+        save();
+      }
+      paint();
+      if (!state.lock) {
+        var accent = readAccent();
+        if (accent != null) applyHue(accent, "device");
+        else sumber.textContent = "Perangkat tidak ngasih aksen. Geser hue, atau pilih wallpaper.";
+      } else {
+        sumber.textContent = "Warna tersimpan di perangkat ini.";
+      }
+      hueInput.addEventListener("input", function () { applyHue(Number(hueInput.value), "manual"); });
+      modeBtn.addEventListener("click", function () {
+        state.mode = state.mode === "system" ? "dark" : state.mode === "dark" ? "light" : "system";
+        paint();
+        save();
+      });
+      document.getElementById("reset").addEventListener("click", function () {
+        state.lock = false;
+        var accent = readAccent();
+        if (accent != null) applyHue(accent, "device");
+        else { state.hue = 196; sumber.textContent = "Aksen tidak kebaca. Dipakai hue bawaan."; paint(); save(); }
+      });
+      document.getElementById("file").addEventListener("change", function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          var canvas = document.createElement("canvas");
+          canvas.width = 40; canvas.height = 40;
+          var ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 40, 40);
+          var data = ctx.getImageData(0, 0, 40, 40).data;
+          var best = null, score = 0;
+          for (var i = 0; i < data.length; i += 16) {
+            var r = data[i], g = data[i + 1], b = data[i + 2];
+            var max = Math.max(r, g, b), min = Math.min(r, g, b);
+            var sat = max === 0 ? 0 : (max - min) / max;
+            var light = (max + min) / 510;
+            if (light < 0.12 || light > 0.9) continue;
+            var s = sat * (1 - Math.abs(light - 0.45));
+            if (s > score) { score = s; best = [r, g, b]; }
+          }
+          URL.revokeObjectURL(url);
+          var h = best ? hueOf(best[0], best[1], best[2]) : null;
+          if (h == null) sumber.textContent = "Wallpaper-nya terlalu abu-abu. Coba yang lain.";
+          else applyHue(h, "wallpaper");
+        };
+        img.src = url;
+      });
+    })();
+  </script>
+</body>
+</html>
